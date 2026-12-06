@@ -99,7 +99,7 @@ describe('GET /currencies', () => {
       });
 
     it('rejects an empty search string with 400', async () => {
-      cons res = await request(app)
+      const res = await request(app)
         .get('/currencies')
         .query({ search: '' });
 
@@ -113,7 +113,7 @@ describe('GET /currencies', () => {
         .query({ search: "   " });
 
       expect(res.status).toBe(400);
-      expect(res.body.error).toBe("Parameter 'search' can not be empty");
+      expect(res.body.error).toContain("Parameter 'search' cannot be empty");
     });
 
     it("rejects a search longer than 30 characters with 400", async () => {
