@@ -13,23 +13,6 @@ const OPEN_METEO_BASE = "https://api.open-meteo.com/v1";
  * symbol, start_date, end_date.
  */
 
-/*
-let supportedCurrencies = null;
-
-async function loadCurrencies() {
-  try {
-    const res = await fetch(`${FRANKFURTER_BASE}/currencies`);
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    const data = await res.json(); // array of currency objects
-    supportedCurrencies = data.map((c) => c.iso_code.toUpperCase());
-    console.log(`Loaded ${supportedCurrencies.length} supported currencies`);
-  } catch (err) {
-    console.error("Could not load currency catalog", err.message);
-    // Left null on purpose: /health will report this as degraded.
-  }
-}
-
-*/
 
 let currencyCatalog = []; // array of full currency objects
 const supportedCodes = new Set(); // fast lookup for validation
@@ -175,7 +158,7 @@ app.get("/exchange", async (req, res) => {
 });
 
 /**
- * The chain: combines BOTH upstream APIs into one response —
+ * The chain: combines BOTH upstream APIs into one response
  * the exchange rate for the destination currency AND the current
  * weather at the given coordinates.
  */
@@ -268,8 +251,7 @@ app.get("/trip", async (req,res) => {
   }
 });
 
-// Whitelist: letters (Unicode), digits, spaces, hyphens.
-// 30 chars comfortably exceeds any reasonable search term; the bound exists to cap abusive payloads
+// Whitelist: letters (Unicode), digits, spaces, hyphens. (30 chars)
 const SEARCH_PATTERN = /^[\p{L}\p{N} \-]{1,30}$/u;
 
 app.get("/currencies", (req,res) => {
@@ -279,19 +261,24 @@ app.get("/currencies", (req,res) => {
 
   const { search } = req.query;
 
-  // If no search param at all then full catalog (the happy default)
+  // If no search param then full catalog
   if (search === undefined) {
     return res.status(200).json({ count: currencyCatalog.length, currencies: currencyCatalog });
-  }
+  };
 
   // Type check: HTTP parameter pollution
   if (Array.isArray(search)) {
-    return res.status(400).json({ error: "Parameter 'search' must be a single value" });
-  }
+    return res.status(400).json({ error: `Parameter 'search' must be a single value` });
+  };
+
+  // Presence check: search cannot be empty
+  if (search.trim() === "") {
+    return res.status(400).json({error: `Parameter 'search' cannot be empty.`})
+  };
 
   if (!SEARCH_PATTERN.test(search.trim())) {
     return res.status(400).json({ error: `Invalid input in 'search': ${search} Try a currency name or ISO code, e.g. 'euro' or 'EUR'.` });
-  }
+  };
 
   const needle = search.trim().toLowerCase();
   const currencies = currencyCatalog.filter(
