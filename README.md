@@ -222,7 +222,7 @@ See [docs/testing-curl.md](docs/testing-curl.md) for the full curl battery cover
   - [x] Unit tests for validation logic
   - [x] Integration tests against live upstreams (/health, /exchange, /trip, /currencies)
   - [x] Fault injection tests (mocked upstream failures) — /health, /exchange
-  - [ ] Fault injection tests for /currencies (mocked upstream)
+  - [x] Fault injection tests for /currencies (mocked upstream)
 - [x] GitHub Actions CI pipeline
 - [x] Degraded health monitoring with partial failure detection
 - [x] Expose /currencies endpoint for input discovery
